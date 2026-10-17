@@ -1,0 +1,46 @@
+{
+  "name": "smart-campus-dorm-monitor",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vue-tsc -b && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "lint": "eslint src scripts vite.config.ts --ext .ts,.vue,.mjs --max-warnings 0",
+    "format": "prettier --write src scripts *.json *.ts index.html README.md .eslintrc .prettierrc",
+    "format:check": "prettier --check src scripts *.json *.ts index.html README.md .eslintrc .prettierrc",
+    "test:mock": "node scripts/check-mock.mjs",
+    "test:screen": "node scripts/check-screen.mjs",
+    "test:browser": "node scripts/check-screen-browser.mjs",
+    "test:mobile": "node scripts/check-mobile.mjs",
+    "test:mobile:browser": "node scripts/check-mobile-browser.mjs",
+    "test:admin": "node scripts/check-admin.mjs",
+    "test:admin:browser": "node scripts/check-admin-browser.mjs",
+    "test:permissions": "node scripts/check-permissions.mjs",
+    "test:statistics": "node scripts/check-statistics.mjs"
+  },
+  "dependencies": {
+    "axios": "^1.12.0",
+    "echarts": "^5.6.0",
+    "element-plus": "2.11.0",
+    "pinia": "^3.0.3",
+    "vue": "^3.5.21",
+    "vue-router": "^4.5.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1",
+    "@types/node": "^22.18.0",
+    "@typescript-eslint/eslint-plugin": "^8.0.0",
+    "@typescript-eslint/parser": "^8.0.0",
+    "@vitejs/plugin-vue": "^6.0.1",
+    "eslint": "8.57.1",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-vue": "^9.33.0",
+    "prettier": "^3.5.0",
+    "typescript": "~5.9.2",
+    "vite": "^7.1.5",
+    "vue-eslint-parser": "^9.4.3",
+    "vue-tsc": "^3.0.7"
+  }
+}
