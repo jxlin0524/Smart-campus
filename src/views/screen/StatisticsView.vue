@@ -4,6 +4,7 @@ import { useScreenStore } from '../../store/screen'
 import { useUserStore } from '../../store/user'
 import { fetchReport } from '../../api/screen'
 import { getErrorMessage } from '../../api/request'
+import { accessSampleSummary } from '../../mock/accessEvents'
 import type { ReportPoint } from '../../types/screen'
 import StatChart from '../../components/StatChart.vue'
 import { cartesian, donut, gauge } from '../../utils/charts'
@@ -129,6 +130,15 @@ const source = computed(() =>
           {{ label }}
         </button>
       </div>
+      <aside class="access-summary" aria-labelledby="access-summary-heading">
+        <h3 id="access-summary-heading">真实样本概览</h3>
+        <p>
+          门禁流水 <b>{{ accessSampleSummary.records }}</b> 条 · 覆盖
+          <b>{{ accessSampleSummary.people }}</b> 名 · 观察窗口 {{ accessSampleSummary.start }} –
+          {{ accessSampleSummary.end }}
+        </p>
+        <small>此数据为真实脱敏门禁流水，仅用于底层轨迹演示，不参与上层归寝判定。</small>
+      </aside>
     </div>
     <p class="panel-note">
       趋势为
@@ -138,7 +148,7 @@ const source = computed(() =>
           : period === 'week'
             ? '截至 10 月 15 日的近 7 天'
             : '截至 10 月 15 日的近 30 天'
-      }}独立模拟统计序列；分组和质量指标取当前快照。全部为虚构样本，不代表真实表现。
+      }}独立模拟统计序列；分组和质量指标取当前模拟快照。
     </p>
     <div v-if="error" class="form-error">{{ error }} <button @click="load">重试</button></div>
     <div class="statistics-grid">
@@ -223,3 +233,31 @@ const source = computed(() =>
     </div>
   </div>
 </template>
+<style scoped>
+.page-title {
+  margin-bottom: 8px;
+}
+.statistics-grid {
+  margin-top: 12px;
+  row-gap: 12px;
+}
+.quality-grid {
+  margin-top: 12px;
+}
+.access-summary {
+  max-width: 100%;
+  padding: 8px 14px;
+  border-left: 2px solid #52839e;
+  background: #12243a;
+}
+.access-summary h3,
+.access-summary p {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+.access-summary small {
+  display: block;
+  color: #a9b9ca;
+  font-size: 11px;
+}
+</style>

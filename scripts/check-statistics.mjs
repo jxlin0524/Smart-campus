@@ -32,29 +32,29 @@ try {
   )
   assert.deepEqual(
     floors.map((g) => g.total),
-    [4, 3, 3],
+    [5, 4, 4],
   )
   assert.deepEqual(
     floors.map((g) => g.returned),
-    [1, 1, 1],
+    [2, 1, 1],
   )
-  assert.equal(sum(groups(snapshot, dorm, 'room')), 10)
+  assert.equal(sum(groups(snapshot, dorm, 'room')), 13)
   assert.deepEqual(groups(snapshot, dorm, 'college'), [])
   assert.deepEqual(groups(snapshot, dorm, 'building'), [])
   const staff = get(counselor)
   assert.deepEqual(staff.groups, [])
   assert.equal(groups(staff, counselor, 'class').length, 3)
-  assert.equal(sum(groups(staff, counselor, 'class')), 25)
+  assert.equal(sum(groups(staff, counselor, 'class')), 31)
   assert.deepEqual(groups(staff, counselor, 'college'), [])
   // Even a snapshot accidentally containing all students must remain locally scoped.
   const all = {
     ...snapshot,
     students: [...get(counselor).students, ...get({ ...counselor, college_id: 'C02' }).students],
   }
-  assert.equal(sum(groups(all, dorm, 'floor')), 10)
-  assert.equal(sum(groups(all, counselor, 'class')), 25)
+  assert.equal(sum(groups(all, dorm, 'floor')), 13)
+  assert.equal(sum(groups(all, counselor, 'class')), 31)
   assert.deepEqual(groups(all, { role: Role.DormManager }, 'floor'), [])
-  assert.equal(sum(groups(get(admin), admin, 'college')), 50)
+  assert.equal(sum(groups(get(admin), admin, 'college')), 62)
   assert.equal(groups(get(admin), admin, 'building').length, 5)
   for (const role of [Role.Student, Role.Operations])
     assert.deepEqual(groups(all, { role }, 'floor'), [])

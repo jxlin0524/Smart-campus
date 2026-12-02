@@ -6,7 +6,7 @@ export const pageGroups = [
     path: '/screen',
     title: '大屏端',
     pages: [
-      { path: 'overview', title: '三维楼宇总览', roles: managers },
+      { path: 'overview', title: '宿舍楼宇总览', roles: managers },
       { path: 'buildings/:buildingId', title: '楼栋/楼层下钻', roles: managers },
       { path: 'students/:studentId', title: '单人轨迹证据链', roles: handlers },
       { path: 'alerts', title: '预警处置工作台', roles: handlers },

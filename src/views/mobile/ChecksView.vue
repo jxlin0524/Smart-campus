@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Role, State, HandleStatus } from '../../types'
 import type { Appeal } from '../../types/mobile'
@@ -13,7 +13,11 @@ import { getErrorMessage } from '../../api/request'
 const user = useUserStore(),
   mobile = useMobileStore(),
   router = useRouter()
-const mode = ref('pending'),
+const mode = ref(
+    useRoute().query.tab === 'appeals' && user.currentRole === Role.Counselor
+      ? 'appeals'
+      : 'pending',
+  ),
   target = ref<Appeal>(),
   approved = ref(true),
   reply = ref(''),

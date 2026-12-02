@@ -5,16 +5,16 @@ import { useScreenStore } from '../../store/screen'
 import { useUserStore } from '../../store/user'
 import { Role } from '../../types'
 import StudentList from '../../components/StudentList.vue'
-import { stateLabels, percent } from '../../utils/screen'
+import { percent } from '../../utils/screen'
 const route = useRoute()
 const router = useRouter()
 const screen = useScreenStore()
 const user = useUserStore()
 const floor = ref(1)
 const selectedRoom = ref('')
-const cameras = ref(true),
-  gates = ref(true),
-  wifi = ref(true)
+const cameras = ref(false),
+  gates = ref(false),
+  wifi = ref(false)
 const building = computed(() =>
   screen.snapshot?.buildings.find((b) => b.id === route.params.buildingId),
 )
@@ -30,14 +30,16 @@ const students = computed(
         (!selectedRoom.value || r.room === selectedRoom.value),
     ) || [],
 )
+watch(floor, () => (selectedRoom.value = ''), { flush: 'sync' })
 watch(
-  () => route.params.buildingId,
+  [building, () => route.query.floor, () => route.query.room],
   () => {
-    floor.value = 1
-    selectedRoom.value = ''
+    const level = Number(route.query.floor)
+    floor.value = building.value?.floors.some((f) => f.number === level) ? level : 1
+    selectedRoom.value = rooms.value.find((r) => r.room === route.query.room)?.room ?? ''
   },
+  { immediate: true },
 )
-watch(floor, () => (selectedRoom.value = ''))
 </script>
 <template>
   <div v-if="building" class="detail-page">
@@ -79,12 +81,6 @@ watch(floor, () => (selectedRoom.value = ''))
             人</span
           >
         </button>
-        <div class="status-breakdown">
-          <div v-for="(label, code) in stateLabels" :key="code">
-            <span :class="'state-' + code">● {{ label }}</span
-            ><b>{{ building.counts[code] }}</b>
-          </div>
-        </div>
       </section>
       <section class="screen-panel floor-plan-panel">
         <div class="panel-heading">

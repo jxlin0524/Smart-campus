@@ -8,7 +8,13 @@ const user = useUserStore()
 const route = useRoute()
 const router = useRouter()
 async function changeRole(role: Role) {
+  const leavingOperationsHome =
+    route.path === '/admin/operations' && user.currentRole === Role.Operations
   user.switchRole(role)
+  if (leavingOperationsHome) {
+    await router.replace(roleHome(role))
+    return
+  }
   if (!route.matched.every((record) => user.hasPermission(record.meta.roles)))
     await router.replace(route.path.startsWith('/admin') ? adminHome(role) : roleHome(role))
 }

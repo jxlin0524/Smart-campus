@@ -228,7 +228,7 @@ async function download() {
         ><el-timeline-item
           v-for="(event, i) in detail.events"
           :key="i"
-          :timestamp="event.time"
+          :timestamp="event.time + ' · 来源：模拟'"
           placement="top"
           ><strong>{{ event.action }}</strong>
           <div class="a-timeline-note">{{ event.actor }} · {{ event.note }}</div></el-timeline-item

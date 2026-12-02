@@ -2,6 +2,8 @@
 import { computed, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { EChartsOption } from 'echarts'
+import { Role } from '../../types'
+import { useUserStore } from '../../store/user'
 import { useAdminStore } from '../../store/admin'
 import type { AdminAction } from '../../types/admin'
 import { getErrorMessage } from '../../api/request'
@@ -9,6 +11,18 @@ import StatChart from '../../components/StatChart.vue'
 const store = useAdminStore(),
   busy = ref(false)
 const pending = computed(() => store.data!.monitors.filter((a) => a.status !== '已恢复'))
+const user = useUserStore()
+const incidents = computed(() =>
+  pending.value.filter((a) => a.type === '接口中断' || a.type === '边缘盒子离线'),
+)
+const feeds = computed(() =>
+  store.data!.monitors.filter((a) =>
+    ['接口中断', '数据延迟', '消费积压', '回写失败'].includes(a.type),
+  ),
+)
+const points = computed(() =>
+  [...store.data!.devices].sort((a, b) => Number(a.online) - Number(b.online)).slice(0, 5),
+)
 const chart: EChartsOption = {
   color: ['#2563eb'],
   tooltip: { trigger: 'axis', valueFormatter: (v) => v + '%' },
@@ -55,6 +69,34 @@ async function act(input: AdminAction) {
 }
 </script>
 <template>
+  <div v-if="user.currentRole === Role.Operations" class="ops-home">
+    <section class="a-card">
+      <h2>当前中断 / 离线告警</h2>
+      <div v-for="a in incidents" :key="a.id">
+        <h3>{{ a.device }}</h3>
+        <p>{{ a.type }} · {{ a.time }} · {{ a.status }}</p>
+        <el-button
+          :disabled="busy"
+          @click="act({ kind: a.status === '死信队列' ? 'replay' : 'retry', id: a.id })"
+          >{{ a.status === '死信队列' ? '重放死信' : '模拟重试周期' }}</el-button
+        >
+      </div>
+      <p v-if="!incidents.length">暂无中断或离线告警</p>
+    </section>
+    <section class="a-card">
+      <h2>数据源健康状态</h2>
+      <p v-for="a in feeds" :key="a.id">
+        {{ a.device }} · {{ a.status === '已恢复' ? '已恢复' : a.type }} · 待处理 {{ a.backlog }} 条
+      </p>
+    </section>
+    <section class="a-card">
+      <h2>设备点位记录</h2>
+      <p v-for="d in points" :key="d.id">
+        {{ d.building }} / {{ d.floor }}F · {{ d.name }} · {{ d.online ? '在线' : '离线' }}
+      </p>
+      <RouterLink to="/admin/devices">查看设备台账 →</RouterLink>
+    </section>
+  </div>
   <div class="a-metrics">
     <div class="a-metric">
       <span>系统可用性 · 近 7 日</span><strong>99.95<small>%</small></strong
@@ -156,3 +198,21 @@ async function act(input: AdminAction) {
     </section>
   </div>
 </template>
+
+<style scoped>
+.ops-home {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  gap: 16px;
+}
+.ops-home h3,
+.ops-home p {
+  font-size: 13px;
+}
+.ops-home p {
+  color: #526478;
+}
+.ops-home a {
+  color: #2563eb;
+}
+</style>

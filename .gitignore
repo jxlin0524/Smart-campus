@@ -2,5 +2,7 @@ node_modules/
 dist/
 artifacts/
 *.tsbuildinfo
+.env
 .env.local
 .env.*.local
+data/raw/

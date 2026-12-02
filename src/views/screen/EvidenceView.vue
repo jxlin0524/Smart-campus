@@ -7,7 +7,8 @@ import { HandleStatus, Result, Role, State } from '../../types'
 import type { ScreenStudent } from '../../types/screen'
 import EvidenceTimeline from '../../components/EvidenceTimeline.vue'
 import HandleDialog from '../../components/HandleDialog.vue'
-import { stateLabels, percent, sop } from '../../utils/screen'
+import { stateLabels, percent } from '../../utils/screen'
+import { accessTimeline } from '../../mock/accessEvents'
 import { maskedName, maskedId, maskPhoneText } from '../../utils/privacy'
 const route = useRoute()
 const screen = useScreenStore()
@@ -16,6 +17,7 @@ const student = computed(() =>
   screen.snapshot?.students.find((r) => r.student_id === route.params.studentId),
 )
 const target = ref<ScreenStudent>()
+const timeline = computed(() => student.value && accessTimeline(student.value.student_id))
 const preset = ref<Result>()
 const canHandle = computed(
   () =>
@@ -71,15 +73,16 @@ watch(
           <dt>处置结论</dt>
           <dd>{{ student.result || '尚无结论' }}</dd>
         </dl>
-        <p class="panel-note">综合置信度为 mock 结果字段，不展示或执行判定算法。</p>
+        <p class="panel-note">（注：真实样本无此结果，置信度为模拟算例）</p>
       </section>
       <section class="screen-panel evidence-main">
         <div class="panel-heading">
           <h2>轨迹证据链</h2>
-          <span>{{ student.evidence_chain.length }} 条来源记录</span>
+          <span v-if="timeline?.items.length"
+            >演示映射：{{ timeline.personAlias }} · {{ timeline.items.length }} 条门禁流水</span
+          >
         </div>
-        <div class="evidence-summary">{{ sop(student.state).reason }}</div>
-        <EvidenceTimeline :items="student.evidence_chain" />
+        <EvidenceTimeline v-if="timeline" :items="timeline.items" :notice="timeline.notice" />
         <div class="evidence-action">
           <button v-if="canHandle" class="screen-button primary" @click="handle(Result.Confirmed)">
             一键复核</button
@@ -99,14 +102,15 @@ watch(
       <section class="screen-panel history-panel">
         <div class="panel-heading"><h2>状态变更与处置留痕</h2></div>
         <div v-for="(entry, index) in student.history" :key="'h' + index" class="audit-entry">
-          <time>{{ entry.time }}</time
+          <time>{{ entry.time }} · <span class="source-tag">来源：模拟</span></time
           ><strong :class="'state-' + entry.state"
             >{{ entry.state }} · {{ stateLabels[entry.state] }}</strong
           >
           <p>{{ maskPhoneText(entry.reason) }}</p>
         </div>
         <div v-for="(entry, index) in student.audit" :key="'a' + index" class="audit-entry">
-          <time>{{ entry.time }} · {{ entry.actor }}</time
+          <time
+            >{{ entry.time }} · {{ entry.actor }} · <span class="source-tag">来源：模拟</span></time
           ><strong>{{ entry.action }}</strong>
           <p>{{ maskPhoneText(entry.note) }}</p>
         </div>

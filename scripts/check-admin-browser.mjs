@@ -97,6 +97,8 @@ try {
   await expect(page.locator('.el-table__body-wrapper')).not.toContainText('东2舍')
   await role('运维人员')
   await expect(page).toHaveURL(/admin\/operations/)
+  for (const title of ['当前中断 / 离线告警', '数据源健康状态', '设备点位记录'])
+    await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible()
   assert.equal(await page.getByRole('menuitem').count(), 2)
   await go('空间标定与设备台账')
   assert.equal(await page.getByRole('button', { name: '发布空间版本' }).count(), 0)

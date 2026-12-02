@@ -44,7 +44,7 @@ export function sop(state: State) {
     },
   }[state]
 }
-export function overdue(row: ScreenStudent) {
+export function overdue(row: Pick<ScreenStudent, 'state' | 'triggered_at' | 'handle_status'>) {
   if (row.handle_status === '已闭环' || !sop(row.state).minutes) return false
   return (
     (Date.parse(demoNow.replace(' ', 'T') + '+08:00') -
