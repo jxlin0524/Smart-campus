@@ -17,10 +17,10 @@ try {
   const counselor = { role: Role.Counselor, college_id: 'C01', name: '辅导员' }
   const dorm = { role: Role.DormManager, building_id: 'D01', name: '宿管' }
   const baseline = get(admin)
-  assert.equal(baseline.stats.total, 50)
+  assert.equal(baseline.stats.total, 62)
   assert.equal(baseline.students.length, 0)
-  assert.equal(get(counselor).students.length, 25)
-  assert.equal(get(dorm).students.length, 10)
+  assert.equal(get(counselor).students.length, 31)
+  assert.equal(get(dorm).students.length, 13)
   assert.ok(get(dorm).students.every((r) => r.building_id === 'D01'))
   assert.notDeepEqual(get(admin, 0).stats.state_counts, baseline.stats.state_counts)
   assert.throws(() => get({ role: Role.Operations }))

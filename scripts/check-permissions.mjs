@@ -61,7 +61,9 @@ try {
       mobile.snapshot.students.length &&
       backoffice.data.ledger.length,
   )
+  const oldSignal = user.requestSignal()
   user.switchRole(Role.Operations)
+  assert.ok(oldSignal.aborted && !user.requestSignal().aborted)
   assert.equal(screen.snapshot, undefined)
   assert.equal(mobile.snapshot, undefined)
   assert.equal(backoffice.data, undefined)

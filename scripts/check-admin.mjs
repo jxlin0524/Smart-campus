@@ -15,13 +15,13 @@ try {
     ops = { role: Role.Operations, name: '运维' },
     counselor = { role: Role.Counselor, name: '辅导员', college_id: 'C01' },
     dorm = { role: Role.DormManager, name: '宿管', building_id: 'D01' }
-  assert.equal(get(admin).ledger.length, 50)
+  assert.equal(get(admin).ledger.length, 62)
   assert.ok(
     get(admin).ledger.every((r) => !r.student_id.includes('MOCK') && !r.student.includes('示例')),
   )
-  assert.equal(get(counselor).ledger.length, 25)
+  assert.equal(get(counselor).ledger.length, 31)
   assert.ok(get(counselor).ledger.every((r) => r.college === '信息工程学院'))
-  assert.equal(get(dorm).ledger.length, 10)
+  assert.equal(get(dorm).ledger.length, 13)
   assert.deepEqual(get(ops).ledger, [])
   assert.deepEqual(get(ops).rules, [])
   assert.throws(() => get({ role: Role.Student }))

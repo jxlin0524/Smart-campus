@@ -66,7 +66,6 @@ onBeforeUnmount(() => clearInterval(timer))
     <header class="m-navbar">
       <button aria-label="返回" @click="back"><MobileIcon name="back" /></button>
       <h1>{{ route.meta.title }}</h1>
-      <span class="m-mock-badge">演示</span>
     </header>
     <div class="m-rolebar">
       <span>当前身份</span

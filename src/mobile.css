@@ -585,6 +585,15 @@
   gap: 6px;
   margin-bottom: 9px;
 }
+.m-card .evidence-timeline time,
+.m-card .timeline-notice {
+  color: #526478;
+}
+.m-card .evidence-timeline .source-tag {
+  background: #eaf4f1;
+  color: #365e54;
+  border-color: #bacfc9;
+}
 .m-evidence-source > span:first-child {
   font-size: 10px;
   background: #eaf4f1;

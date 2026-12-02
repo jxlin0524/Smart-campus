@@ -10,6 +10,8 @@ import { maskedName, maskedId } from '../../utils/mobile'
 import { stateLabels, sop, percent } from '../../utils/screen'
 import MobileIcon from '../../components/mobile/MobileIcon.vue'
 import MobileHandleForm from '../../components/mobile/MobileHandleForm.vue'
+import EvidenceTimeline from '../../components/EvidenceTimeline.vue'
+import { accessTimeline } from '../../mock/accessEvents'
 const route = useRoute(),
   mobile = useMobileStore(),
   user = useUserStore()
@@ -18,6 +20,7 @@ const student = computed(() =>
 )
 const target = ref<ScreenStudent>(),
   preset = ref<Result>()
+const timeline = computed(() => student.value && accessTimeline(student.value.student_id))
 const canHandle = computed(
   () =>
     student.value &&
@@ -80,14 +83,16 @@ async function contact(who: string) {
     <section class="m-card">
       <div class="m-section-heading">
         <h3>时间轴证据链</h3>
-        <span>{{ student.evidence_chain.length }} 条</span>
+        <span v-if="timeline">门禁流水 {{ timeline.items.length }} 条</span>
       </div>
+      <EvidenceTimeline v-if="timeline" :items="timeline.items" :notice="timeline.notice" />
+      <h4>模拟判定证据</h4>
       <ol class="m-evidence-list">
         <li v-for="(item, index) in student.evidence_chain" :key="index">
-          <time>{{ item.time.slice(11) }}</time>
+          <time>{{ item.time }}</time>
           <div>
             <div class="m-evidence-source">
-              <span>{{ item.source }}</span
+              <span>来源：模拟</span><span>{{ item.source }}</span
               ><span>置信度 {{ percent(item.confidence) }}</span>
             </div>
             <strong>{{ item.event }}</strong>
@@ -103,7 +108,7 @@ async function contact(who: string) {
       <div v-for="(entry, index) in student.audit" :key="index" class="m-audit">
         <strong>{{ entry.action }}</strong>
         <p>{{ entry.note }}</p>
-        <small>{{ entry.time }} · {{ entry.actor }}</small>
+        <small>{{ entry.time }} · {{ entry.actor }} · 来源：模拟</small>
       </div>
     </section>
     <section class="m-card">
@@ -113,7 +118,7 @@ async function contact(who: string) {
           >{{ entry.state }} · {{ stateLabels[entry.state] }}</span
         >
         <p>{{ entry.reason }}</p>
-        <small>{{ entry.time }}</small>
+        <small>{{ entry.time }} · 来源：模拟</small>
       </div>
       <p class="m-small-note">规则 / 模型版本：{{ student.version }}</p>
     </section>

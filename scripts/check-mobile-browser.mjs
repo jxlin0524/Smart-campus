@@ -41,6 +41,11 @@ try {
   assert.equal(await page.locator('.m-tabbar a').count(), 3)
   await page.locator('.m-student-card').filter({ hasText: '••••0003' }).click()
   await page.locator('.m-evidence-list').waitFor()
+  assert.equal(await page.locator('.evidence-timeline').getByText('来源：真实脱敏样本').count(), 2)
+  assert.equal(
+    await page.locator('.m-evidence-list').getByText('来源：模拟').count(),
+    await page.locator('.m-evidence-list li').count(),
+  )
   await shot('detail')
   await page.getByRole('button', { name: '联系学生', exact: true }).click()
   await page.getByRole('button', { name: '知道了', exact: true }).click()
@@ -79,6 +84,7 @@ try {
   await page.locator('.m-own-status').waitFor()
   assert.equal(await page.locator('.m-tabbar a').count(), 2)
   await shot('appeal')
+  await page.getByRole('button', { name: '提交申诉', exact: true }).click()
   await page
     .locator('.el-select')
     .filter({ has: page.getByRole('combobox', { name: '申诉原因' }) })
@@ -108,6 +114,7 @@ try {
   await review.waitFor({ state: 'hidden' })
   await role('学生本人')
   await page.locator('.m-own-status').getByText('A · 已归寝').waitFor()
+  await page.getByRole('button', { name: '查看申诉进度与结果' }).click()
   await page.getByRole('button', { name: '刷新结果' }).click()
   await page.locator('.m-feedback').waitFor()
   await page.locator('.m-feedback').scrollIntoViewIfNeeded()

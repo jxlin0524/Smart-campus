@@ -29,9 +29,13 @@ export const useUserStore = defineStore('user', () => {
   function hasPermission(roles?: readonly Role[]) {
     return !roles?.length || roles.includes(currentRole.value)
   }
+  let requests = new AbortController()
+  const requestSignal = () => requests.signal
   function switchRole(role: Role) {
     if (!Object.values(Role).includes(role)) throw new Error('无效的演示角色')
+    requests.abort()
+    requests = new AbortController()
     currentUser.value = { ...demoUsers[role] }
   }
-  return { currentUser, currentRole, hasPermission, switchRole }
+  return { currentUser, currentRole, hasPermission, switchRole, requestSignal }
 })

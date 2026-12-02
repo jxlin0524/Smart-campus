@@ -20,10 +20,6 @@ watch(
 <template>
   <div class="admin-app">
     <aside class="a-sidebar">
-      <div class="a-brand">
-        <span class="a-brand-icon">宿</span>
-        <div>智慧宿舍<small>东部校区 · 管理后台</small></div>
-      </div>
       <div class="a-nav-label">工作空间</div>
       <el-menu :default-active="route.path" router
         ><el-menu-item v-for="(page, i) in pages" :key="page.path" :index="'/admin/' + page.path"
@@ -66,7 +62,7 @@ watch(
           <RouterView v-if="store.data" :key="user.currentRole" />
         </div>
       </main>
-      <footer class="a-footer">东部校区 · 宿舍安全管理 / 配置仅保存在当前浏览器运行内存中</footer>
+      <footer class="a-footer">仅限授权使用，禁止私自转发截图</footer>
     </section>
   </div>
 </template>

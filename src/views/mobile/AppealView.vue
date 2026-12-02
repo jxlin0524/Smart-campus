@@ -7,9 +7,17 @@ import { stateLabels } from '../../utils/screen'
 import { getErrorMessage } from '../../api/request'
 import MobileIcon from '../../components/mobile/MobileIcon.vue'
 const mobile = useMobileStore()
+const formOpen = ref(false),
+  historyOpen = ref(false)
 const student = computed(() => mobile.snapshot?.students[0])
 const appeals = computed(() => mobile.snapshot?.appeals || [])
 const pending = computed(() => appeals.value.some((a) => a.status === '待辅导员核实'))
+const explanation = {
+  A: '本次判定为已归寝。',
+  B: '本次记录显示你在楼内，尚未确认到寝。',
+  C: '本次记录尚未确认你已回寝，辅导员可进一步核实。',
+  D: '当前证据不足，归寝状态仍待核查。',
+}
 const reason = ref(''),
   description = ref(''),
   acknowledged = ref(false),
@@ -26,6 +34,8 @@ async function submit() {
     })
     reason.value = ''
     description.value = ''
+    formOpen.value = false
+    historyOpen.value = true
     ElMessage.success('申诉已提交，等待辅导员核实')
   } catch (e) {
     error.value = getErrorMessage(e)
@@ -50,9 +60,19 @@ async function submit() {
       <p>{{ student.dorm_location }}<br />{{ student.judge_time }}</p>
     </section>
     <div class="m-info-banner">
-      这里只展示你的本人记录。如状态与实际情况不符，可提交申诉，由辅导员核实纠正。
+      {{ explanation[student.state] }}如与实际情况不符，可提交申诉，由辅导员核实。
     </div>
-    <section class="m-card">
+    <el-button
+      v-if="!formOpen && !pending"
+      class="m-full-button"
+      type="primary"
+      @click="formOpen = true"
+      >提交申诉</el-button
+    >
+    <button v-if="appeals.length" class="m-link-button" @click="historyOpen = !historyOpen">
+      {{ historyOpen ? '收起申诉记录' : '查看申诉进度与结果' }}
+    </button>
+    <section v-if="formOpen" class="m-card">
       <h3>知情告知</h3>
       <ul class="m-notice-list">
         <li>门禁、Wi-Fi、视频、水电记录用于晚归安全关怀。</li>
@@ -61,7 +81,7 @@ async function submit() {
         <li>你可以查看本人状态、提交纠错并收到核实反馈。</li>
       </ul>
     </section>
-    <section class="m-card">
+    <section v-if="formOpen || pending" class="m-card">
       <div class="m-section-heading">
         <h3>申诉 / 纠错</h3>
         <span>辅导员：{{ student.counselor }}</span>
@@ -95,7 +115,7 @@ async function submit() {
         ></el-form
       >
     </section>
-    <section class="m-card">
+    <section v-if="historyOpen" class="m-card">
       <div class="m-section-heading">
         <h3>我的申诉记录</h3>
         <button class="m-link-button" @click="mobile.load(false)">刷新结果</button>
@@ -119,7 +139,7 @@ async function submit() {
         </div>
       </article>
     </section>
-    <p class="m-bottom-note">
+    <p v-if="formOpen" class="m-bottom-note">
       仅 mock 演示，不产生真实申诉或通知。<br />刷新浏览器会恢复初始数据。
     </p>
   </div>

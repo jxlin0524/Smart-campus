@@ -15,8 +15,30 @@ try {
     await server.ssrLoadModule('/src/types/index.ts')
   const { filterByScope } = await server.ssrLoadModule('/src/utils/permissions.ts')
   const { pageGroups, roleHome } = await server.ssrLoadModule('/src/router/pages.ts')
-  assert.equal(mockStudents.length, 50)
-  assert.equal(new Set(mockStudents.map((r) => r.student_id)).size, 50)
+  assert.equal(mockStudents.length, 62)
+  assert.equal(new Set(mockStudents.map((r) => r.student_id)).size, 62)
+  const { accessTimeline, accessSampleSummary } = await server.ssrLoadModule(
+    '/src/mock/accessEvents.ts',
+  )
+  const { default: events } = await server.ssrLoadModule(
+    '/src/mock/fixtures/real-access-events.json',
+  )
+  const timelines = mockStudents.map((row) => accessTimeline(row.student_id))
+  assert.deepEqual(accessSampleSummary, { records: 100, people: 62, start: '22:54', end: '23:59' })
+  assert.equal(new Set(timelines.map((line) => line.personAlias)).size, 62)
+  for (const { items, personAlias } of timelines) {
+    assert.ok(items.length > 0)
+    assert.deepEqual(
+      items.map(({ timestamp, location }) => ({ timestamp, location })),
+      events
+        .filter((row) => row.person_alias === personAlias)
+        .map(({ timestamp, location }) => ({ timestamp, location })),
+    )
+  }
+  assert.equal(
+    timelines.reduce((total, line) => total + line.items.length, 0),
+    100,
+  )
   assert.equal(pageGroups.flatMap((g) => g.pages).length, 19)
   assert.deepEqual(new Set(mockStudents.map((r) => r.state)), new Set(Object.values(State)))
   assert.deepEqual(
@@ -40,7 +62,7 @@ try {
     new Set(Object.values(Zone)),
   )
   assert.ok(mockAlerts.every((a) => [State.B, State.C].includes(a.state) && a.handle_status))
-  assert.equal(mockStats.total, 50)
+  assert.equal(mockStats.total, 62)
   assert.equal(mockStats.return_rate + mockStats.late_rate + mockStats.undetermined_rate, 1)
   assert.ok(
     Math.abs(Object.values(mockStats.source_contribution).reduce((s, n) => s + n, 0) - 1) < 1e-10,
@@ -70,7 +92,7 @@ try {
       const returned = await get('/status', user)
       assert.equal(
         returned.length,
-        role === Role.Counselor ? 25 : role === Role.DormManager ? 10 : 1,
+        role === Role.Counselor ? 31 : role === Role.DormManager ? 13 : 1,
       )
       assert.deepEqual(returned, rows)
       const outside = mockStudents.find((r) => !rows.some((x) => x.student_id === r.student_id))
@@ -84,7 +106,7 @@ try {
     }
     if (role === Role.Operations)
       await assert.rejects(get('/stats', user), (e) => e.response.status === 403)
-    else assert.equal((await get('/stats', user)).total, role === Role.Admin ? 50 : rows.length)
+    else assert.equal((await get('/stats', user)).total, role === Role.Admin ? 62 : rows.length)
     if ([Role.Counselor, Role.DormManager].includes(role))
       assert.deepEqual(await get('/alerts', user), filterByScope(mockAlerts, user))
     else await assert.rejects(get('/alerts', user), (e) => e.response.status === 403)
@@ -92,7 +114,7 @@ try {
   await assert.rejects(get('/status', undefined), (e) => e.response.status === 401)
   await assert.rejects(get('/unknown', { role: Role.Admin }), (e) => e.response.status === 404)
   console.log(
-    'PASS: 50 students, enum coverage, 19 routes, role scopes, evidence isolation and consistent mock APIs.',
+    'PASS: 62 students, enum coverage, 19 routes, role scopes, evidence isolation and consistent mock APIs.',
   )
 } finally {
   await server.close()
